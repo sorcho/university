@@ -1,0 +1,73 @@
+@startuml UCD1
+left to right direction
+
+actor Amministratore
+actor Cliente
+actor OperatoreSportello
+actor "Reparto ormeggi" as RO
+actor API
+actor "Autorità Marittima" as AM
+actor "Servizio Meteo Regionale" as SMR
+
+AM --|> API
+SMR --|> API
+
+rectangle "Sistema di noleggio nautico" {
+
+  usecase "Gestire catalogo" as UC_Cat
+  usecase "Registrare nuovi acquisti" as UC_Reg
+  usecase "Dismettere mezzi" as UC_Dis
+
+  usecase "Effettuare autenticazione" as UC_Auth
+  usecase "Prenotare un'uscita" as UC_Pren
+  usecase "Selezionare imbarcazioni" as UC_Imb
+  usecase "Selezionare accessori" as UC_Acc
+  usecase "Selezionare fruizione" as UC_Fru
+  usecase "Inserire metodo di pagamento" as UC_Pag
+  usecase "Approvare riepilogo costi" as UC_Riep
+  usecase "Confermare prenotazione" as UC_Conf
+  usecase "Inviare ordine al reparto ormeggi" as UC_Ord
+
+  usecase "Prenotare per conto di un richiedente" as UC_Op
+  usecase "Inserire dati anagrafici richiedente" as UC_Ana
+
+  usecase "Monitorare condizioni meteo e navigazione" as UC_Mon
+  usecase "Notificare allerta al cliente" as UC_Not
+  usecase "Modificare date prenotazione" as UC_Mod
+  usecase "Annullare prenotazione" as UC_Ann
+  usecase "Emettere voucher di rimborso" as UC_Vou
+}
+
+' --- Amministratore ---
+Amministratore -- UC_Cat
+UC_Reg --|> UC_Cat
+UC_Dis --|> UC_Cat
+
+' --- Prenotazione del cliente ---
+Cliente -- UC_Pren
+Cliente -- UC_Riep
+UC_Pren .> UC_Auth : <<include>>
+UC_Pren .> UC_Imb : <<include>>
+UC_Pren .> UC_Fru : <<include>>
+UC_Pren .> UC_Pag : <<include>>
+UC_Pren .> UC_Riep : <<include>>
+UC_Pren .> UC_Conf : <<include>>
+UC_Acc .> UC_Imb : <<extend>>\n[il cliente vuole accessori]
+UC_Conf .> UC_Ord : <<include>>
+RO -- UC_Ord
+
+' --- Modalità operatore ---
+OperatoreSportello -- UC_Op
+UC_Op .> UC_Ana : <<include>>
+UC_Op .> UC_Imb : <<include>>
+UC_Op .> UC_Conf : <<include>>
+
+' --- Allerte meteo ---
+API -- UC_Mon
+UC_Not .> UC_Mon : <<extend>>\n[avviso con validità > 24h\nnella data prenotata]
+Cliente -- UC_Not
+Cliente -- UC_Mod
+Cliente -- UC_Ann
+UC_Vou .> UC_Ann : <<extend>>\n[annullamento per allerta]
+
+@enduml

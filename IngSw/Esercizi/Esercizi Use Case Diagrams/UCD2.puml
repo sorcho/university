@@ -1,0 +1,36 @@
+@startuml UCD2
+
+actor Amministratore
+actor Cliente
+
+rectangle Sistema {
+    usecase "Gestire catalogo" as Gest
+    usecase "Inserire articolo" as InsArt
+    usecase "Dismettere articolo" as DisArt
+
+    usecase "Effettua autenticazione" as Auth
+    usecase "Effettua prenotazione" as Pren
+    usecase "Seleziona macchinari" as SelMacc
+    usecase "Seleziona periodo" as SelPer
+    usecase "Seleziona modalità" as SelMod
+    usecase "Seleziona metodo di pagamento" as SelPag
+
+    usecase "Mostra preventivo" as Mostra
+    usecase "Accetta preventivo" as AccPrev
+    usecase "Rifiuta preventivo" as RifPrev
+}
+
+InsArt -|> Gest
+DisArt -|> Gest
+
+Pren ..> SelMacc: <<include>>
+Pren ..> SelPer: <<include>>
+Pren ..> SelMod: <<include>>
+Pren ..> SelPag: <<include>>
+
+Amministratore - Gest
+
+Cliente - Auth
+Cliente - Pren
+
+@enduml
